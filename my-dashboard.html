@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Personal Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e12;
+    --surface: #16161d;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --accent: #7c6af7;
+    --accent2: #f76a8a;
+    --accent3: #6af7c2;
+    --accent4: #f7c46a;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blobs */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow2 {
+    position: fixed;
+    bottom: -200px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(247,106,138,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === HEADER === */
+  header {
+    position: relative; z-index: 10;
+    padding: 24px 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .datetime {
+    text-align: right;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .datetime strong {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  /* === NAV TABS === */
+  .nav {
+    position: relative; z-index: 10;
+    display: flex;
+    gap: 6px;
+    padding: 24px 32px 0;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 8px 18px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .tab:hover { color: var(--text); border-color: var(--accent); }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* === MAIN === */
+  main {
+    position: relative; z-index: 10;
+    padding: 24px 32px 48px;
+    max-width: 1200px;
+  }
+
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === CARDS === */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* === GRID === */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  @media(max-width: 768px) {
+    header, .nav, main { padding-left: 16px; padding-right: 16px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* === INPUTS === */
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* === BUTTONS === */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-danger { background: rgba(247,106,138,0.15); color: var(--accent2); border: 1px solid rgba(247,106,138,0.3); }
+  .btn-danger:hover { background: rgba(247,106,138,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+  /* === DASHBOARD PAGE === */
+  .welcome {
+    margin-bottom: 24px;
+  }
+
+  .welcome h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .welcome p { color: var(--muted); font-size: 14px; }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+
+  .stat-card.c1::before { background: var(--accent); }
+  .stat-card.c2::before { background: var(--accent2); }
+  .stat-card.c3::before { background: var(--accent3); }
+  .stat-card.c4::before { background: var(--accent4); }
+
+  .stat-icon { font-size: 24px; margin-bottom: 10px; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Quick todo on dashboard */
+  .quick-todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .quick-todo-item:last-child { border-bottom: none; }
+
+  .quick-todo-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    min-width: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .quick-todo-item span.done { text-decoration: line-through; color: var(--muted); }
+
+  /* === NOTES PAGE === */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+  }
+
+  .note-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .note-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .note-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .note-card .note-date {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .note-delete {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .note-card:hover .note-delete { opacity: 1; }
+
+  .note-form { margin-bottom: 24px; }
+
+  .note-form input {
+    margin-bottom: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* === EXPENSE PAGE === */
+  .expense-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .exp-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .exp-stat .amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .exp-stat .type { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .income-color { color: var(--accent3); }
+  .expense-color { color: var(--accent2); }
+  .balance-color { color: var(--accent); }
+
+  .expense-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  @media(max-width:600px) {
+    .expense-form { grid-template-columns: 1fr 1fr; }
+    .expense-summary { grid-template-columns: 1fr; }
+  }
+
+  .field label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+
+  .expense-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .expense-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .expense-item .exp-info { flex: 1; }
+  .expense-item .exp-name { font-size: 14px; font-weight: 500; }
+  .expense-item .exp-cat { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .expense-item .exp-date { font-size: 12px; color: var(--muted); }
+
+  .exp-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tag-income { background: rgba(106,247,194,0.1); color: var(--accent3); }
+  .tag-expense { background: rgba(247,106,138,0.1); color: var(--accent2); }
+
+  /* === HABIT TRACKER === */
+  .habit-form {
+    display: flex; gap: 10px; margin-bottom: 24px;
+  }
+
+  .habit-form input { flex: 1; }
+
+  .habit-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .habit-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+
+  .habit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .habit-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .habit-streak {
+    font-size: 12px;
+    color: var(--accent4);
+    font-weight: 600;
+  }
+
+  .week-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .day-dot {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .day-dot.done {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .day-dot.today { border-color: var(--accent2); }
+
+  /* === TODO ON DASHBOARD === */
+  .todo-add {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+
+  .todo-list-dash { max-height: 200px; overflow-y: auto; }
+
+  /* === EMPTY STATE === */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+
+  .empty .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* === MODAL === */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .modal textarea { margin-bottom: 12px; min-height: 120px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  select option { background: #1e1e28; }
+
+  .section-gap { margin-bottom: 20px; }
+
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row .btn { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="glow2"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">My<span>Space</span> ✦</div>
+  <div class="datetime">
+    <strong id="clock">--:--</strong>
+    <span id="date-display">--</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="tab active" onclick="showPage('dashboard', this)">🏠 Home</button>
+  <button class="tab" onclick="showPage('notes', this)">📝 Notes</button>
+  <button class="tab" onclick="showPage('expense', this)">💰 Expense</button>
+  <button class="tab" onclick="showPage('habits', this)">🔥 Habits</button>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="welcome">
+      <h1 id="greeting">Good Morning! 👋</h1>
+      <p>Apna din manage karo yahan se</p>
+    </div>
+
+    <div class="grid-4 section-gap" id="stats-grid">
+      <div class="stat-card c1">
+        <div class="stat-icon">📝</div>
+        <div class="stat-num" id="stat-notes">0</div>
+        <div class="stat-label">Notes</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num" id="stat-todos">0</div>
+        <div class="stat-label">Todos Done</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-icon">💰</div>
+        <div class="stat-num" id="stat-balance">₹0</div>
+        <div class="stat-label">Balance</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-num" id="stat-habits">0</div>
+        <div class="stat-label">Habits</div>
+      </div>
+    </div>
+
+    <!-- Quick Todo -->
+    <div class="card">
+      <div class="card-title">⚡ Quick To-Do List</div>
+      <div class="todo-add">
+        <input type="text" id="todo-input" placeholder="Kya karna hai aaj..." />
+        <button class="btn btn-primary" onclick="addTodo()">Add</button>
+      </div>
+      <div class="todo-list-dash" id="todo-list">
+        <div class="empty"><div class="icon">🗒️</div><p>Koi todo nahi. Add karo!</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NOTES ===== -->
+  <div class="page" id="page-notes">
+    <div class="note-form card section-gap">
+      <div class="card-title">✏️ Nayi Note Likho</div>
+      <input type="text" id="note-title" placeholder="Title..." />
+      <textarea id="note-body" placeholder="Yahan note likho..."></textarea>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" onclick="addNote()">💾 Save Note</button>
+      </div>
+    </div>
+
+    <div class="notes-grid" id="notes-grid">
+      <div class="empty"><div class="icon">📒</div><p>Abhi koi note nahi hai</p></div>
+    </div>
+  </div>
+
+  <!-- ===== EXPENSE ===== -->
+  <div class="page" id="page-expense">
+    <!-- Summary -->
+    <div class="expense-summary">
+      <div class="exp-stat">
+        <div class="amount income-color" id="total-income">₹0</div>
+        <div class="type">💚 Total Income</div>
+      </div>
+      <div class="exp-stat">
+        <div class="amount expense-color" id="total-expense">₹0</div>
+        <div class="type">🔴 Total Expense</div>
+      </div>
+      <div class="exp-stat">
+        <div class="amount balance-color" id="total-balance">₹0</div>
+        <div class="type">💜 Balance</div>
+      </div>
+    </div>
+
+    <!-- Add Form -->
+    <div class="expense-form">
+      <div class="field">
+        <label>Description</label>
+        <input type="text" id="exp-name" placeholder="Kya hua..." />
+      </div>
+      <div class="field">
+        <label>Amount (₹)</label>
+        <input type="number" id="exp-amount" placeholder="0" />
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="exp-cat">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Shopping</option>
+          <option>Bills</option>
+          <option>Entertainment</option>
+          <option>Health</option>
+          <option>Salary</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <select id="exp-type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2">
+        <button class="btn btn-primary" style="width:100%" onclick="addExpense()">+ Add Entry</button>
+      </div>
+    </div>
+
+    <!-- List -->
+    <div class="expense-list" id="expense-list">
+      <div class="empty"><div class="icon">💸</div><p>Koi entry nahi. Add karo!</p></div>
+    </div>
+  </div>
+
+  <!-- ===== HABITS ===== -->
+  <div class="page" id="page-habits">
+    <div class="card section-gap">
+      <div class="card-title">➕ Nayi Habit Add Karo</div>
+      <div class="habit-form">
+        <input type="text" id="habit-input" placeholder="Habit ka naam... (e.g. Exercise, Reading)" />
+        <button class="btn btn-primary" onclick="addHabit()">Add</button>
+      </div>
+    </div>
+
+    <div class="habit-list" id="habit-list">
+      <div class="empty"><div class="icon">🎯</div><p>Koi habit track nahi ho rahi. Shuru karo!</p></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Note Edit Modal -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <h2>📝 Note Edit Karo</h2>
+    <input type="text" id="modal-title" placeholder="Title..." style="margin-bottom:10px" />
+    <textarea id="modal-body" placeholder="Content..."></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="deleteNoteModal()">🗑️ Delete</button>
+      <button class="btn" style="background:var(--surface2);color:var(--text)" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNoteModal()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========= STATE =========
+let state = {
+  notes: [],
+  todos: [],
+  expenses: [],
+  habits: []
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('myspace_data');
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+}
+
+function saveState() {
+  localStorage.setItem('myspace_data', JSON.stringify(state));
+}
+
+// ========= CLOCK =========
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('date-display').textContent =
+    now.toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good Morning! 🌅' : h < 17 ? 'Good Afternoon! ☀️' : h < 21 ? 'Good Evening! 🌇' : 'Good Night! 🌙';
+  document.getElementById('greeting').textContent = greet;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// ========= NAVIGATION =========
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  if (page === 'dashboard') updateDashboard();
+}
+
+// ========= DASHBOARD =========
+function updateDashboard() {
+  document.getElementById('stat-notes').textContent = state.notes.length;
+  const doneTodos = state.todos.filter(t => t.done).length;
+  document.getElementById('stat-todos').textContent = doneTodos + '/' + state.todos.length;
+
+  let bal = state.expenses.reduce((a, e) => e.type === 'income' ? a + e.amount : a - e.amount, 0);
+  document.getElementById('stat-balance').textContent = '₹' + bal.toLocaleString('en-IN');
+  document.getElementById('stat-habits').textContent = state.habits.length;
+
+  renderTodos();
+}
+
+// ========= TODO =========
+function addTodo() {
+  const val = document.getElementById('todo-input').value.trim();
+  if (!val) return;
+  state.todos.unshift({ id: Date.now(), text: val, done: false });
+  document.getElementById('todo-input').value = '';
+  saveState();
+  renderTodos();
+  updateDashboard();
+}
+
+document.getElementById('todo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTodo();
+});
+
+function toggleTodo(id) {
+  const t = state.todos.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  saveState();
+  renderTodos();
+  updateDashboard();
+}
+
+function deleteTodo(id) {
+  state.todos = state.todos.filter(t => t.id !== id);
+  saveState();
+  renderTodos();
+  updateDashboard();
+}
+
+function renderTodos() {
+  const list = document.getElementById('todo-list');
+  if (!state.todos.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">🗒️</div><p>Koi todo nahi. Add karo!</p></div>';
+    return;
+  }
+  list.innerHTML = state.todos.map(t => `
+    <div class="quick-todo-item">
+      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})" />
+      <span style="flex:1" class="${t.done ? 'done' : ''}">${escHtml(t.text)}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteTodo(${t.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ========= NOTES =========
+let editingNoteId = null;
+
+function addNote() {
+  const title = document.getElementById('note-title').value.trim();
+  const body = document.getElementById('note-body').value.trim();
+  if (!title && !body) return alert('Kuch toh likho!');
+  state.notes.unshift({
+    id: Date.now(),
+    title: title || 'Untitled',
+    body,
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-body').value = '';
+  saveState();
+  renderNotes();
+  updateDashboard();
+}
+
+function renderNotes() {
+  const grid = document.getElementById('notes-grid');
+  if (!state.notes.length) {
+    grid.innerHTML = '<div class="empty"><div class="icon">📒</div><p>Abhi koi note nahi hai</p></div>';
+    return;
+  }
+  grid.innerHTML = state.notes.map(n => `
+    <div class="note-card" onclick="openNoteModal(${n.id})">
+      <button class="note-delete" onclick="event.stopPropagation(); deleteNote(${n.id})">✕</button>
+      <h3>${escHtml(n.title)}</h3>
+      <p>${escHtml(n.body)}</p>
+      <div class="note-date">📅 ${n.date}</div>
+    </div>
+  `).join('');
+}
+
+function deleteNote(id) {
+  state.notes = state.notes.filter(n => n.id !== id);
+  saveState();
+  renderNotes();
+  updateDashboard();
+}
+
+function openNoteModal(id) {
+  const n = state.notes.find(n => n.id === id);
+  if (!n) return;
+  editingNoteId = id;
+  document.getElementById('modal-title').value = n.title;
+  document.getElementById('modal-body').value = n.body;
+  document.getElementById('note-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('note-modal').classList.remove('open');
+  editingNoteId = null;
+}
+
+function saveNoteModal() {
+  const n = state.notes.find(n => n.id === editingNoteId);
+  if (!n) return;
+  n.title = document.getElementById('modal-title').value.trim() || 'Untitled';
+  n.body = document.getElementById('modal-body').value.trim();
+  n.date = new Date().toLocaleDateString('en-IN');
+  saveState();
+  renderNotes();
+  closeModal();
+}
+
+function deleteNoteModal() {
+  if (confirm('Note delete karna hai?')) {
+    deleteNote(editingNoteId);
+    closeModal();
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('note-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ========= EXPENSE =========
+function addExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const cat = document.getElementById('exp-cat').value;
+  const type = document.getElementById('exp-type').value;
+
+  if (!name || isNaN(amount) || amount <= 0) return alert('Sahi info bharo!');
+
+  state.expenses.unshift({
+    id: Date.now(),
+    name, amount, cat, type,
+    date: new Date().toLocaleDateString('en-IN')
+  });
+
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-amount').value = '';
+  saveState();
+  renderExpenses();
+  updateDashboard();
+}
+
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  saveState();
+  renderExpenses();
+  updateDashboard();
+}
+
+function renderExpenses() {
+  const list = document.getElementById('expense-list');
+  const income = state.expenses.filter(e => e.type === 'income').reduce((a, e) => a + e.amount, 0);
+  const expense = state.expenses.filter(e => e.type === 'expense').reduce((a, e) => a + e.amount, 0);
+  const balance = income - expense;
+
+  document.getElementById('total-income').textContent = '₹' + income.toLocaleString('en-IN');
+  document.getElementById('total-expense').textContent = '₹' + expense.toLocaleString('en-IN');
+  document.getElementById('total-balance').textContent = '₹' + balance.toLocaleString('en-IN');
+
+  if (!state.expenses.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">💸</div><p>Koi entry nahi. Add karo!</p></div>';
+    return;
+  }
+
+  list.innerHTML = state.expenses.map(e => `
+    <div class="expense-item">
+      <div class="exp-info">
+        <div class="exp-name">${escHtml(e.name)}</div>
+        <div class="exp-cat">${e.cat} · ${e.date}</div>
+      </div>
+      <span class="tag ${e.type === 'income' ? 'tag-income' : 'tag-expense'}">${e.type === 'income' ? '+ Income' : '- Expense'}</span>
+      <div class="exp-amount" style="color:${e.type === 'income' ? 'var(--accent3)' : 'var(--accent2)'}">
+        ${e.type === 'income' ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ========= HABITS =========
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function addHabit() {
+  const name = document.getElementById('habit-input').value.trim();
+  if (!name) return;
+  // Create 7-day tracking for current week
+  const today = new Date();
+  const weekDates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - today.getDay() + i);
+    weekDates.push(d.toISOString().split('T')[0]);
+  }
+  state.habits.push({
+    id: Date.now(),
+    name,
+    logs: {} // date: true/false
+  });
+  document.getElementById('habit-input').value = '';
+  saveState();
+  renderHabits();
+  updateDashboard();
+}
+
+function toggleHabitDay(id, date) {
+  const h = state.habits.find(h => h.id === id);
+  if (!h) return;
+  h.logs[date] = !h.logs[date];
+  saveState();
+  renderHabits();
+}
+
+function deleteHabit(id) {
+  state.habits = state.habits.filter(h => h.id !== id);
+  saveState();
+  renderHabits();
+  updateDashboard();
+}
+
+function getStreak(habit) {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    if (habit.logs[key]) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function renderHabits() {
+  const list = document.getElementById('habit-list');
+  if (!state.habits.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">🎯</div><p>Koi habit track nahi ho rahi. Shuru karo!</p></div>';
+    return;
+  }
+
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+
+  // Get last 14 days
+  const dates = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    dates.push(d.toISOString().split('T')[0]);
+  }
+
+  list.innerHTML = state.habits.map(h => {
+    const streak = getStreak(h);
+    const done = dates.filter(d => h.logs[d]).length;
+    const pct = Math.round((done / 14) * 100);
+
+    const dots = dates.map(date => {
+      const d = new Date(date);
+      const label = DAYS[d.getDay()][0]; // S,M,T,W,T,F,S
+      const isToday = date === todayStr;
+      const isDone = h.logs[date];
+      return `<div class="day-dot ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}"
+        onclick="toggleHabitDay(${h.id}, '${date}')"
+        title="${date}">${label}</div>`;
+    }).join('');
+
+    return `
+      <div class="habit-item">
+        <div class="habit-header">
+          <div>
+            <div class="habit-name">${escHtml(h.name)}</div>
+            <div class="habit-streak">🔥 ${streak} day streak · ${done}/14 days this fortnight</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteHabit(${h.id})">Delete</button>
+        </div>
+        <div class="week-dots">${dots}</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========= UTILS =========
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ========= INIT =========
+loadState();
+renderNotes();
+renderExpenses();
+renderHabits();
+updateDashboard();
+</script>
+</body>
+</html>
